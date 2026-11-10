@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="text-base font-semibold text-slate-900">管理後台</h2>
-            <a href="{{ route('trips.index') }}" class="text-sm font-medium text-emerald-700">查看活動</a>
+            <a href="{{ route('admin.trips.index') }}" class="text-sm font-medium text-emerald-700">報名管理</a>
         </div>
     </x-slot>
 
@@ -15,6 +15,14 @@
             </section>
 
             <section class="grid grid-cols-2 gap-3">
+                <div class="ui-panel">
+                    <p class="text-xs font-medium text-slate-500">許願揪團</p>
+                    <p class="mt-1 text-2xl font-semibold text-slate-950">{{ $wishCount }}</p>
+                </div>
+                <div class="ui-panel">
+                    <p class="text-xs font-medium text-slate-500">許願已加入人次</p>
+                    <p class="mt-1 text-2xl font-semibold text-slate-950">{{ $wishParticipantCount }}</p>
+                </div>
                 <div class="ui-panel">
                     <p class="text-xs font-medium text-slate-500">會員數</p>
                     <p class="mt-1 text-2xl font-semibold text-slate-950">{{ $memberCount }}</p>

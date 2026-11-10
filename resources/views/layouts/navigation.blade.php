@@ -22,4 +22,12 @@
             </form>
         </div>
     </div>
+    @if(auth()->user()?->is_admin)
+        <div class="border-t border-emerald-100 bg-emerald-50 px-4 py-3">
+            <a href="{{ route('admin.trips.index') }}" class="mx-auto flex max-w-[430px] items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                <span><span class="block text-sm font-semibold">管理後台</span><span class="mt-1 block text-xs text-emerald-700">報名進度 · 團員資料 · 報名表單</span></span>
+                <span aria-hidden="true" class="text-xl">→</span>
+            </a>
+        </div>
+    @endif
 </nav>

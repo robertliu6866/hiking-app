@@ -303,6 +303,9 @@
                 </section>
             </div>
             <div class="sticky bottom-0 border-t border-slate-100 bg-white px-5 py-4">
+                @if($hasJoined)
+                    <a href="{{ route('registrations.show', ['wish', $wish->id]) }}" class="ui-btn-soft mb-2 w-full">填寫／更新團員資料</a>
+                @endif
                 <button type="button" wire:click="toggle" wire:loading.attr="disabled" wire:target="toggle" @disabled($hasJoined && ! $allowCancel) class="ui-btn-primary w-full disabled:opacity-60">{{ $hasJoined ? ($allowCancel ? '取消參加' : '已參加') : '我也想一起去 ＋1' }}</button>
             </div>
         @endif

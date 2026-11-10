@@ -1,15 +1,19 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LotteryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationFormController;
 use App\Http\Controllers\TripWishController;
 use App\Http\Controllers\UserFollowController;
 use App\Models\TripWish;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (\Illuminate\Http\Request $request) {
+Route::get('/', function (Request $request) {
     if (! $request->user()) {
         $wishes = TripWish::query()
             ->with(['user', 'users'])
@@ -35,6 +39,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/registrations/{type}/{id}', [RegistrationFormController::class, 'show'])->whereIn('type', ['wish', 'trip'])->whereNumber('id')->name('registrations.show');
+    Route::post('/registrations/{type}/{id}', [RegistrationFormController::class, 'store'])->whereIn('type', ['wish', 'trip'])->whereNumber('id')->name('registrations.store');
     Route::get('/lotteries/yushan', [LotteryController::class, 'yushan'])->name('lotteries.yushan');
 
     Route::post('/trip-wishes', [TripWishController::class, 'store'])->name('trip-wishes.store');
@@ -53,6 +59,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/member-center', function () {
         return view('profile.member-center');
     })->name('member-center');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/trips', [AdminRegistrationController::class, 'index'])->name('trips.index');
+    Route::get('/registrations/{type}/{id}', [AdminRegistrationController::class, 'show'])->whereIn('type', ['wish', 'trip'])->whereNumber('id')->name('registrations.show');
+    Route::get('/registrations/{type}/{id}/export', [AdminRegistrationController::class, 'export'])->whereIn('type', ['wish', 'trip'])->whereNumber('id')->name('registrations.export');
 });
 
 require __DIR__.'/auth.php';
