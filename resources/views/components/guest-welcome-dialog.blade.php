@@ -1,3 +1,5 @@
+@blaze(fold: true)
+
 <div
     x-data="{
         open: false,

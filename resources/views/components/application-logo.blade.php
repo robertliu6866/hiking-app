@@ -1,3 +1,5 @@
+@blaze(fold: true)
+
 <svg
     viewBox="0 0 64 64"
     fill="none"

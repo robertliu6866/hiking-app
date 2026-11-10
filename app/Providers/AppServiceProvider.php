@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Notifications\Channels\LineChannel;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Notification::extend('line', fn ($app) => new LineChannel());
+        Blaze::optimize()->in(resource_path('views/components'));
+
+        Notification::extend('line', fn ($app) => new LineChannel);
     }
 }
