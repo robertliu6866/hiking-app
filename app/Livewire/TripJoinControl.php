@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\ToggleTripJoin;
 use App\Models\Trip;
+use App\Services\MemberProfileData;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -54,8 +55,13 @@ class TripJoinControl extends Component
 
     public function render(): View
     {
+        $trip = $this->trip();
+
         return view('livewire.trip-join-control', [
-            'trip' => $this->trip(),
+            'trip' => $trip,
+            'profiles' => app(MemberProfileData::class)->forUsers(
+                $trip->participants->merge($trip->pendingOrders->pluck('user'))->push(auth()->user())
+            ),
         ]);
     }
 
@@ -63,10 +69,8 @@ class TripJoinControl extends Component
     {
         return Trip::with([
             'user',
-            'pendingOrders.user' => fn ($query) => $query
-                ->withCount(['joinedTrips', 'trips']),
+            'pendingOrders.user',
             'participants' => fn ($query) => $query
-                ->withCount(['joinedTrips', 'trips'])
                 ->orderBy('trip_user.created_at'),
             'registrations',
         ])

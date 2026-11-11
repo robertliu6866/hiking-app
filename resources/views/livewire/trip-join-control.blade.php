@@ -8,11 +8,11 @@
     $currentPendingOrder = $pendingOrders->firstWhere('user_id', auth()->id());
     $isFull = $reservedSeatsCount >= $trip->quota;
     $filledPercent = $trip->quota > 0 ? min(100, round(($reservedSeatsCount / $trip->quota) * 100)) : 0;
-    $currentUser = auth()->user()->loadCount(['joinedTrips', 'trips']);
+    $currentUser = auth()->user();
     $currentUserLevel = match (true) {
-        ($currentUser->joined_trips_count + $currentUser->trips_count) >= 20 => '嚮導',
-        ($currentUser->joined_trips_count + $currentUser->trips_count) >= 10 => '熟練山友',
-        ($currentUser->joined_trips_count + $currentUser->trips_count) >= 3 => '進階山友',
+        ($profiles[$currentUser->id]['joined'] + $profiles[$currentUser->id]['hosted']) >= 20 => '嚮導',
+        ($profiles[$currentUser->id]['joined'] + $profiles[$currentUser->id]['hosted']) >= 10 => '熟練山友',
+        ($profiles[$currentUser->id]['joined'] + $profiles[$currentUser->id]['hosted']) >= 3 => '進階山友',
         default => '新手山友',
     };
     $otherParticipants = $participants->where('id', '!=', auth()->id());
@@ -106,7 +106,7 @@
             <div class="mt-4 space-y-3">
                 @if($hasJoinedTrip)
                     <div class="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-3 py-3">
-                        <x-member-profile-popover :user="$currentUser" size="h-10 w-10" />
+                        <x-member-profile-popover :user="$currentUser" :profile="$profiles[$currentUser->id]" size="h-10 w-10" />
 
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
@@ -120,8 +120,8 @@
 
                             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-emerald-700">
                                 <span>{{ $currentUser->gender ?: '性別未填' }}</span>
-                                <span>參加 {{ $currentUser->joined_trips_count }} 次</span>
-                                <span>主辦 {{ $currentUser->trips_count }} 次</span>
+                                <span>參加 {{ $profiles[$currentUser->id]['joined'] }} 次</span>
+                                <span>主辦 {{ $profiles[$currentUser->id]['hosted'] }} 次</span>
                             </div>
                         </div>
                     </div>
@@ -130,15 +130,15 @@
                 @forelse ($otherParticipants as $participant)
                     @php
                         $participantLevel = match (true) {
-                            ($participant->joined_trips_count + $participant->trips_count) >= 20 => '嚮導',
-                            ($participant->joined_trips_count + $participant->trips_count) >= 10 => '熟練山友',
-                            ($participant->joined_trips_count + $participant->trips_count) >= 3 => '進階山友',
+                            ($profiles[$participant->id]['joined'] + $profiles[$participant->id]['hosted']) >= 20 => '嚮導',
+                            ($profiles[$participant->id]['joined'] + $profiles[$participant->id]['hosted']) >= 10 => '熟練山友',
+                            ($profiles[$participant->id]['joined'] + $profiles[$participant->id]['hosted']) >= 3 => '進階山友',
                             default => '新手山友',
                         };
                     @endphp
 
                     <div class="flex items-center gap-3 rounded-2xl border border-slate-100 px-3 py-3">
-                        <x-member-profile-popover :user="$participant" size="h-10 w-10" />
+                        <x-member-profile-popover :user="$participant" :profile="$profiles[$participant->id]" size="h-10 w-10" />
 
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
@@ -152,8 +152,8 @@
 
                             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
                                 <span>{{ $participant->gender ?: '性別未填' }}</span>
-                                <span>參加 {{ $participant->joined_trips_count }} 次</span>
-                                <span>主辦 {{ $participant->trips_count }} 次</span>
+                                <span>參加 {{ $profiles[$participant->id]['joined'] }} 次</span>
+                                <span>主辦 {{ $profiles[$participant->id]['hosted'] }} 次</span>
                             </div>
                         </div>
                     </div>
@@ -177,9 +177,9 @@
                         @php
                             $pendingUser = $pendingOrder->user;
                             $pendingLevel = match (true) {
-                                ($pendingUser->joined_trips_count + $pendingUser->trips_count) >= 20 => '嚮導',
-                                ($pendingUser->joined_trips_count + $pendingUser->trips_count) >= 10 => '熟練山友',
-                                ($pendingUser->joined_trips_count + $pendingUser->trips_count) >= 3 => '進階山友',
+                                ($profiles[$pendingUser->id]['joined'] + $profiles[$pendingUser->id]['hosted']) >= 20 => '嚮導',
+                                ($profiles[$pendingUser->id]['joined'] + $profiles[$pendingUser->id]['hosted']) >= 10 => '熟練山友',
+                                ($profiles[$pendingUser->id]['joined'] + $profiles[$pendingUser->id]['hosted']) >= 3 => '進階山友',
                                 default => '新手山友',
                             };
                             $pendingLabel = $pendingOrder->status === \App\Models\TripOrder::STATUS_BANK_TRANSFER_PENDING
@@ -188,7 +188,7 @@
                         @endphp
 
                         <div class="flex items-center gap-3 rounded-2xl border border-amber-100 bg-amber-50 px-3 py-3">
-                            <x-member-profile-popover :user="$pendingUser" size="h-10 w-10" />
+                            <x-member-profile-popover :user="$pendingUser" :profile="$profiles[$pendingUser->id]" size="h-10 w-10" />
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-2">
@@ -221,13 +221,13 @@
                 <div class="mt-2 flex min-h-7 items-center">
                     @if($hasJoinedTrip)
                         <div class="-ml-1 first:ml-0">
-                            <x-member-profile-popover :user="$currentUser" />
+                            <x-member-profile-popover :user="$currentUser" :profile="$profiles[$currentUser->id]" />
                         </div>
                     @endif
 
                     @foreach ($otherParticipants->take(6) as $participant)
                         <div class="-ml-1 first:ml-0">
-                            <x-member-profile-popover :user="$participant" />
+                            <x-member-profile-popover :user="$participant" :profile="$profiles[$participant->id]" />
                         </div>
                     @endforeach
 

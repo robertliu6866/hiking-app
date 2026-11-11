@@ -1,14 +1,16 @@
 @props([
     'user',
     'size' => 'h-7 w-7',
+    'profile' => null,
 ])
 
 @php
-    $joinedTripsCount = $user->joinedTrips()->count();
-    $hostedTripsCount = $user->trips()->count();
-    $followersCount = $user->followers()->count();
-    $isSelf = auth()->check() && auth()->id() === $user->id;
-    $isFollowing = auth()->check() && ! $isSelf && auth()->user()->following()->whereKey($user->id)->exists();
+    $profile ??= app(\App\Services\MemberProfileData::class)->forUsers([$user])[$user->id];
+    $joinedTripsCount = $profile['joined'];
+    $hostedTripsCount = $profile['hosted'];
+    $followersCount = $profile['followers'];
+    $isSelf = $profile['is_self'];
+    $isFollowing = $profile['is_following'];
     $level = match (true) {
         $joinedTripsCount + $hostedTripsCount >= 20 => '嚮導',
         $joinedTripsCount + $hostedTripsCount >= 10 => '熟練山友',

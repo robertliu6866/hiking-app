@@ -165,7 +165,7 @@
                 x-transition.opacity.scale.90
                 class="-ml-1 first:ml-0"
             >
-                <x-member-profile-popover :user="auth()->user()" />
+                <x-member-profile-popover :user="auth()->user()" :profile="$profiles[auth()->id()]" />
             </div>
 
             @foreach ($otherUsers as $user)
@@ -176,7 +176,7 @@
                     @endif
                     class="-ml-1 first:ml-0"
                 >
-                    <x-member-profile-popover :user="$user" />
+                    <x-member-profile-popover :user="$user" :profile="$profiles[$user->id]" />
                 </div>
             @endforeach
 

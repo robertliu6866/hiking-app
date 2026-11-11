@@ -8,6 +8,7 @@ use App\Models\TripOrder;
 use App\Models\TripWish;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -23,9 +24,9 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'memberCount' => User::count(),
             'wishCount' => TripWish::count(),
-            'wishParticipantCount' => TripWish::withCount('users')->get()->sum('users_count'),
+            'wishParticipantCount' => DB::table('trip_wish_user')->where('status', 'joined')->count(),
             'upcomingTripCount' => Trip::query()->upcoming()->count(),
-            'registrationCount' => Trip::query()->withCount('participants')->get()->sum('participants_count'),
+            'registrationCount' => DB::table('trip_user')->count(),
             'pendingPaymentCount' => TripOrder::query()
                 ->whereIn('status', [
                     TripOrder::STATUS_LINE_PAY_PENDING,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\TripWish;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,6 @@ class LotteryController extends Controller
 {
     public function yushan(Request $request)
     {
-        $supportsRouteMode = Schema::hasColumn('trip_wishes', 'route_mode');
         $minWishDate = Carbon::today()->addDays(5)->toDateString();
         $eligibleWishes = TripWish::query()
             ->whereNotNull('wished_date')
@@ -30,9 +30,6 @@ class LotteryController extends Controller
         unset($filters['wish']);
         $filters['q'] = trim($filters['q'] ?? '');
         $hasFilters = collect($filters)->except('sort')->filter()->isNotEmpty();
-        $availableMonths = (clone $eligibleWishes)->orderBy('wished_date')
-            ->pluck('wished_date')->map(fn ($date) => Carbon::parse($date)->format('Y-m'))
-            ->unique()->values();
         $filteredWishes = clone $eligibleWishes;
         if ($selectedWishId) {
             $filteredWishes->whereKey($selectedWishId);
@@ -65,7 +62,6 @@ class LotteryController extends Controller
         }
 
         $wishQuery = (clone $filteredWishes)
-            ->with(['user', 'users'])
             ->withCount('users');
         if (($filters['sort'] ?? 'date') === 'popular') {
             $wishQuery->orderByDesc('users_count');
@@ -77,9 +73,27 @@ class LotteryController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        $summaryWishes = (clone $filteredWishes)
-            ->withCount('users')
-            ->get();
+        $summary = DB::query()->fromSub(
+            (clone $filteredWishes)->select('trip_wishes.id', 'wished_date')->withCount('users'),
+            'wish_summary'
+        )->selectRaw('count(*) as total, coalesce(sum(users_count), 0) as participants, min(wished_date) as next_date')->first();
+        $data = [
+            'wishes' => $wishes,
+            'totalParticipants' => (int) $summary->participants,
+            'totalMountains' => (int) $summary->total,
+            'nextWishDate' => $summary->next_date ? Carbon::parse($summary->next_date) : null,
+            'minWishDate' => $minWishDate,
+            'filters' => $filters,
+            'hasFilters' => $hasFilters,
+            'selectedWishId' => $selectedWishId,
+        ];
+        // Search replaces only the results panel; skip full-page form metadata.
+        if ($request->header('X-Trip-Search') === '1') {
+            return view('lotteries.partials.results', $data);
+        }
+        $supportsRouteMode = Schema::hasColumn('trip_wishes', 'route_mode');
+        $availableMonths = (clone $eligibleWishes)
+            ->selectRaw('substr(wished_date, 1, 7) as month')->distinct()->orderBy('month')->pluck('month');
 
         $mountainSuggestions = collect([
             '玉山主峰',
@@ -95,24 +109,12 @@ class LotteryController extends Controller
             '屏風山',
             '郡大山',
         ])
-            ->merge(TripWish::query()->whereNotNull('mountain')->pluck('mountain'))
+            ->merge(TripWish::query()->whereNotNull('mountain')->distinct()->pluck('mountain'))
             ->map(fn ($mountain) => trim((string) $mountain))
             ->filter()
             ->unique()
             ->values();
 
-        return view($request->header('X-Trip-Search') === '1' ? 'lotteries.partials.results' : 'lotteries.yushan', [
-            'wishes' => $wishes,
-            'totalParticipants' => $summaryWishes->sum('users_count'),
-            'totalMountains' => $summaryWishes->count(),
-            'nextWishDate' => $summaryWishes->sortBy('wished_date')->first()?->wished_date,
-            'mountainSuggestions' => $mountainSuggestions,
-            'minWishDate' => $minWishDate,
-            'supportsRouteMode' => $supportsRouteMode,
-            'filters' => $filters,
-            'hasFilters' => $hasFilters,
-            'availableMonths' => $availableMonths,
-            'selectedWishId' => $selectedWishId,
-        ]);
+        return view('lotteries.yushan', $data + compact('mountainSuggestions', 'supportsRouteMode', 'availableMonths'));
     }
 }

@@ -2,9 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Actions\ToggleWishJoin;
 use App\Actions\NotifyWishParticipants;
+use App\Actions\ToggleWishJoin;
 use App\Models\TripWish;
+use App\Services\MemberProfileData;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -61,6 +62,9 @@ class WishJoinControl extends Component
 
         return view('livewire.wish-join-control', [
             'wish' => $wish,
+            'profiles' => app(MemberProfileData::class)->forUsers(
+                $wish->users->where('id', '!=', auth()->id())->take(6)->prepend(auth()->user())
+            ),
             'hostedCount' => $this->detailsOpen
                 ? TripWish::where('user_id', $wish->user_id)->count()
                 : null,

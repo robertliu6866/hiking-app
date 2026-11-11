@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TripWish;
+use App\Services\MemberProfileData;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -31,6 +32,9 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'joinedWishes' => $joinedWishes,
+            'profiles' => app(MemberProfileData::class)->forUsers(
+                $joinedWishes->flatMap(fn ($wish) => $wish->users->take(5))
+            ),
         ]);
     }
 }

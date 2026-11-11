@@ -57,7 +57,7 @@
                                 <div class="mt-2 flex items-center">
                                     @foreach ($wish->users->take(5) as $participant)
                                         <div class="-ml-1 first:ml-0">
-                                            <x-member-profile-popover :user="$participant" />
+                                            <x-member-profile-popover :user="$participant" :profile="$profiles[$participant->id]" />
                                         </div>
                                     @endforeach
 
