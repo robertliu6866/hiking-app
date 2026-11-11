@@ -6,6 +6,7 @@ use App\Models\Trip;
 use App\Models\TripOrder;
 use App\Models\TripWish;
 use App\Models\User;
+use App\Support\PersonalProfile;
 use Illuminate\Support\Collection;
 
 class RegistrationRoster
@@ -84,12 +85,13 @@ class RegistrationRoster
                     default => 'form_only',
                 };
             }
-            $missing = collect([
-                '手機' => $user->phone,
-                '緊急聯絡人' => $user->emergency_contact_name,
-                '緊急聯絡電話' => $user->emergency_contact_phone,
-                '報名資料表' => $registration?->id,
-            ])->filter(fn ($value) => blank($value))->keys()->all();
+            $missing = collect(PersonalProfile::labels())->filter(
+                fn ($label, $field) => blank($user->getAttribute($field))
+            )->values();
+            if (! $registration) {
+                $missing->push('報名資料表');
+            }
+            $missing = $missing->all();
 
             return compact('user', 'registration', 'order', 'status', 'missing') + [
                 'status_label' => self::LABELS[$status] ?? $status,

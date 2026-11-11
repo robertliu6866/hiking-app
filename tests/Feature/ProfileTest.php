@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\ProfileEditForm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -45,11 +47,16 @@ class ProfileTest extends TestCase
 
     public function test_hiking_preferences_can_be_saved(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'telephone' => '0223456789', 'phone' => '0912345678', 'address_city' => '臺北市',
+            'address_district' => '萬華區', 'address_line' => '測試路1號', 'nationality' => '中華民國',
+            'document_type' => 'national_id', 'identity_number' => 'A123456789', 'gender' => '男',
+            'birth_date' => '1980-01-01', 'emergency_contact_name' => '家人', 'emergency_contact_phone' => '0987654321',
+        ]);
 
         $this->actingAs($user);
 
-        \Livewire\Livewire::test(\App\Livewire\ProfileEditForm::class, ['user' => $user])
+        Livewire::test(ProfileEditForm::class, ['user' => $user])
             ->set('preferred_regions', ['北部', '中部'])
             ->set('available_days', ['weekend'])
             ->set('transport_modes', ['carpool', 'public_transport'])
@@ -77,7 +84,7 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user);
 
-        \Livewire\Livewire::test(\App\Livewire\ProfileEditForm::class, ['user' => $user])
+        Livewire::test(ProfileEditForm::class, ['user' => $user])
             ->call('togglePreference', 'preferred_regions', '北部')
             ->assertSet('preferred_regions', ['北部'])
             ->call('togglePreference', 'preferred_regions', '北部')

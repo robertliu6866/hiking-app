@@ -24,6 +24,14 @@ class User extends Authenticatable
 protected $fillable = [
     'name',
     'email',
+    'telephone',
+    'address_city',
+    'address_district',
+    'address_line',
+    'nationality',
+    'document_type',
+    'identity_number',
+    'birth_date',
     'password',
     'is_admin',
     'avatar',
@@ -62,6 +70,7 @@ protected $fillable = [
     protected $hidden = [
         'password',
         'remember_token',
+        'identity_number',
     ];
 
     /**
@@ -73,6 +82,8 @@ protected $fillable = [
     {
         return [
             'email_verified_at' => 'datetime',
+            'birth_date' => 'date:Y-m-d',
+            'identity_number' => 'encrypted',
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'preferred_regions' => 'array',
@@ -83,6 +94,16 @@ protected $fillable = [
             'preferred_difficulty_min' => 'integer',
             'preferred_difficulty_max' => 'integer',
         ];
+    }
+
+    public function getMaskedIdentityNumberAttribute(): ?string
+    {
+        $number = $this->identity_number;
+        if (blank($number)) {
+            return null;
+        }
+
+        return strlen($number) < 6 ? str_repeat('*', strlen($number)) : $number[0].str_repeat('*', strlen($number) - 5).substr($number, -4);
     }
 
 public function tripMatchReasons(Trip $trip): array

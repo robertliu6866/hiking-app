@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :wide="true">
    
 
     @livewire(\App\Livewire\ProfileEditForm::class, ['user' => $user])

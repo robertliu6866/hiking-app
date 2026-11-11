@@ -1,5 +1,5 @@
 <div class="page-shell">
-    <div class="page-container space-y-5">
+    <div class="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
         @if (session()->has('success'))
             <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
                 {{ session('success') }}
@@ -31,7 +31,7 @@
                 <h2 class="mt-3 text-lg font-semibold text-slate-950">{{ $user->name }}</h2>
                 <p class="text-sm text-slate-500">{{ $user->email }}</p>
 
-                @if($user->profile_completed_at)
+                @if(\App\Support\PersonalProfile::complete($user))
                     <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                         <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
                         資料已完成
@@ -46,162 +46,15 @@
 
         @if(! $editing)
             {{-- View Mode --}}
-            <section class="ui-card space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-medium text-slate-950">基本資料</h3>
-                    <button wire:click="toggleEdit" class="text-sm font-medium text-emerald-600 hover:text-emerald-700">
-                        編輯
-                    </button>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">電話</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->phone ?: '-' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">年齡</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->age ?: '-' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">性別</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->gender ?: '-' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">登山年資</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->hiking_experience ?: '-' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">血型</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->blood_type ?: '-' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">地址</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->address ?: '-' }}</span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="ui-card space-y-4">
-                <h3 class="text-sm font-medium text-slate-950">緊急聯絡人</h3>
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">聯絡人</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->emergency_contact_name ?: '-' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <span class="text-sm text-slate-500">電話</span>
-                        <span class="text-sm font-medium text-slate-900">{{ $user->emergency_contact_phone ?: '-' }}</span>
-                    </div>
-                </div>
-            </section>
-
-            @if($user->bio)
-                <section class="ui-card">
-                    <h3 class="text-sm font-medium text-slate-950 mb-3">自我介紹</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">{{ $user->bio }}</p>
-                </section>
-            @endif
-
+            @include('profile.partials.personal-summary')
+            <section class="ui-card"><h3 class="font-semibold text-slate-900">登山補充資料</h3><p class="mt-3 text-sm text-slate-600">登山年資：{{ $user->hiking_experience ?: '未填寫' }} · 血型：{{ $user->blood_type ?: '未填寫' }}</p>@if($user->bio)<p class="mt-3 whitespace-pre-line text-sm text-slate-600">{{ $user->bio }}</p>@endif</section>
         @else
-            {{-- Edit Mode --}}
             <form wire:submit="save" class="space-y-5">
-                <section class="ui-card space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-medium text-slate-950">編輯資料</h3>
-                        <button type="button" wire:click="toggleEdit" class="text-sm font-medium text-slate-500 hover:text-slate-700">
-                            取消
-                        </button>
-                    </div>
-
-                    <div>
-                        <label class="ui-label">姓名</label>
-                        <input type="text" wire:model="name" class="w-full">
-                        @error('name') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label class="ui-label">Email</label>
-                        <input type="email" wire:model="email" class="w-full">
-                        @error('email') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label class="ui-label">電話</label>
-                        <input type="text" wire:model="phone" class="w-full">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="ui-label">年齡</label>
-                            <input type="number" wire:model="age" class="w-full">
-                        </div>
-                        <div>
-                            <label class="ui-label">性別</label>
-                            <select wire:model="gender" class="w-full">
-                                <option value="">請選擇</option>
-                                <option value="男">男</option>
-                                <option value="女">女</option>
-                                <option value="其他">其他</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="ui-label">登山年資</label>
-                        <select wire:model="hiking_experience" class="w-full">
-                            <option value="">請選擇</option>
-                            <option value="1年以下">1年以下</option>
-                            <option value="1-3年">1-3年</option>
-                            <option value="3-5年">3-5年</option>
-                            <option value="5-10年">5-10年</option>
-                            <option value="10年以上">10年以上</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="ui-label">血型</label>
-                        <select wire:model="blood_type" class="w-full">
-                            <option value="">請選擇</option>
-                            <option value="A">A</option>
-                            <option value="B">B</option>
-                            <option value="O">O</option>
-                            <option value="AB">AB</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="ui-label">地址</label>
-                        <input type="text" wire:model="address" class="w-full">
-                    </div>
-                </section>
-
-                <section class="ui-card space-y-4">
-                    <h3 class="text-sm font-medium text-slate-950">緊急聯絡人</h3>
-                    <div>
-                        <label class="ui-label">聯絡人姓名</label>
-                        <input type="text" wire:model="emergency_contact_name" class="w-full">
-                    </div>
-                    <div>
-                        <label class="ui-label">聯絡電話</label>
-                        <input type="text" wire:model="emergency_contact_phone" class="w-full">
-                    </div>
-                </section>
-
-                <section class="ui-card space-y-4">
-                    <h3 class="text-sm font-medium text-slate-950">自我介紹</h3>
-                    <textarea wire:model="bio" rows="4" placeholder="讓其他山友更了解你..." class="w-full"></textarea>
-                </section>
-
-                <button
-                    type="submit"
-                    wire:loading.attr="disabled"
-                    wire:target="avatar,save"
-                    class="ui-btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                    <span wire:loading.remove wire:target="save">儲存資料</span>
-                    <span wire:loading wire:target="save">儲存中...</span>
-                </button>
+                <div class="flex items-center justify-between"><h2 class="text-xl font-semibold text-slate-950">編輯個人資料</h2><button type="button" wire:click="toggleEdit" class="ui-btn-ghost">取消編輯</button></div>
+                @if($errors->any())<p role="alert" class="rounded-xl bg-red-50 p-3 text-sm text-red-700">請確認下方標示的必填欄位與格式。</p>@endif
+                @include('profile.partials.personal-fields')
+                @include('profile.partials.hiking-details')
+                <button type="submit" wire:loading.attr="disabled" wire:target="avatar,save" class="ui-btn-primary w-full"><span wire:loading.remove wire:target="save">儲存資料</span><span wire:loading wire:target="save">儲存中…</span></button>
             </form>
         @endif
     </div>

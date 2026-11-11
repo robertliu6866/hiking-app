@@ -1,5 +1,5 @@
 <div class="page-shell">
-    <div class="page-container space-y-5">
+    <div class="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
         <div>
             <h1 class="text-xl font-semibold text-slate-950">編輯資料</h1>
             <p class="ui-muted mt-1">讓同行山友快速了解你的經驗與聯絡資訊。</p>
@@ -37,53 +37,11 @@
             </div>
         </section>
 
-        <section class="ui-card space-y-4">
-            <div>
-                <label class="ui-label">姓名</label>
-                <input type="text" wire:model.defer="name" class="w-full">
-            </div>
-
-            <div>
-                <label class="ui-label">Email</label>
-                <input type="email" wire:model.defer="email" class="w-full">
-            </div>
-
-            <div>
-                <label class="ui-label">電話</label>
-                <input type="text" wire:model.defer="phone" class="w-full">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="ui-label">年齡</label>
-                    <input type="number" wire:model.defer="age" class="w-full">
-                </div>
-
-                <div>
-                    <label class="ui-label">性別</label>
-                    <select wire:model.defer="gender" class="w-full">
-                        <option value="">請選擇</option>
-                        <option value="男">男</option>
-                        <option value="女">女</option>
-                        <option value="其他">其他</option>
-                    </select>
-                </div>
-            </div>
-        </section>
-
-        <section class="ui-card space-y-4">
-            <div>
-                <label class="ui-label">登山年資</label>
-                <select wire:model.defer="hiking_experience" class="w-full">
-                    <option value="">請選擇</option>
-                    <option value="1年以下">1年以下</option>
-                    <option value="1-3年">1-3年</option>
-                    <option value="3-5年">3-5年</option>
-                    <option value="5-10年">5-10年</option>
-                    <option value="10年以上">10年以上</option>
-                </select>
-            </div>
-
+        <form wire:submit="save" class="space-y-5">
+            @if($errors->any())<p role="alert" class="rounded-xl bg-red-50 p-3 text-sm text-red-700">請確認下方標示的必填欄位與格式。</p>@endif
+            @include('profile.partials.personal-fields')
+            @include('profile.partials.hiking-details')
+            <section class="ui-card space-y-4"><h2 class="font-semibold text-slate-900">登山偏好</h2>
             <div class="rounded-3xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800">
                 這些偏好會用來排序與標記行程，讓活動卡片顯示「為什麼適合你」。
             </div>
@@ -205,49 +163,8 @@
                 </div>
             </div>
 
-            <div>
-                <label class="ui-label">地址</label>
-                <input type="text" wire:model.defer="address" class="w-full">
-            </div>
-
-            <div>
-                <label class="ui-label">血型</label>
-                <select wire:model.defer="blood_type" class="w-full">
-                    <option value="">請選擇</option>
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="O">O</option>
-                    <option value="AB">AB</option>
-                </select>
-            </div>
-        </section>
-
-        <section class="ui-card space-y-4">
-            <div>
-                <label class="ui-label">緊急聯絡人</label>
-                <input type="text" wire:model.defer="emergency_contact_name" class="w-full">
-            </div>
-
-            <div>
-                <label class="ui-label">緊急電話</label>
-                <input type="text" wire:model.defer="emergency_contact_phone" class="w-full">
-            </div>
-
-            <div>
-                <label class="ui-label">自我介紹</label>
-                <textarea wire:model.defer="bio" rows="4" class="w-full"></textarea>
-            </div>
-        </section>
-
-        <button
-            type="button"
-            wire:click="save"
-            wire:loading.attr="disabled"
-            wire:target="avatar,save"
-            class="ui-btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
-        >
-            <span wire:loading.remove wire:target="save">儲存資料</span>
-            <span wire:loading wire:target="save">儲存中...</span>
-        </button>
+            </section>
+            <button type="submit" wire:loading.attr="disabled" wire:target="avatar,save" class="ui-btn-primary w-full"><span wire:loading.remove wire:target="save">儲存資料</span><span wire:loading wire:target="save">儲存中…</span></button>
+        </form>
     </div>
 </div>

@@ -5,6 +5,7 @@
         @if(session('success'))<p role="status" class="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('success') }}</p>@endif
         @if(!$canFill)<p class="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">管理員預覽模式。已加入行程或持有有效待付款訂單的團員，登入後即可填寫自己的資料。</p>@endif
         @if($errors->any())<div role="alert" class="rounded-2xl bg-red-50 p-4 text-sm text-red-700"><p class="font-semibold">請確認以下欄位</p><ul class="mt-2 list-inside list-disc">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+        @if(!\App\Support\PersonalProfile::complete($user))<div class="rounded-2xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">你的隊員個人資料尚未填妥，請先<a href="{{ route('profile.edit') }}" class="font-semibold underline">補齊個人資料</a>。此頁可更新本次行程需求。</div>@endif
         <form method="POST" action="{{ route('registrations.store', [$type, $activity->id]) }}" class="space-y-4">
             @csrf
             <fieldset @disabled(!$canFill) class="ui-card space-y-4">

@@ -20,7 +20,7 @@
         <div
             style="
                 width:100%;
-                max-width:430px;
+                max-width:{{ $wide ? '1080px' : '430px' }};
                 min-height:100vh;
                 background:#f3f4f6;
                 border-left:1px solid #d1d5db;

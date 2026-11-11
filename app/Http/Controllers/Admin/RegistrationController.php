@@ -78,11 +78,11 @@ class RegistrationController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $stream = fopen('php://output', 'w');
             fwrite($stream, "\xEF\xBB\xBF");
-            fputcsv($stream, ['姓名', 'Email', '手機', '年齡', '性別', '登山經驗', '緊急聯絡人', '緊急聯絡電話', '報名狀態', '資料狀態', '飲食需求', '健康備註', '特殊需求', '備註', '付款狀態', '付款金額'], ',', '"', '');
+            fputcsv($stream, ['姓名', 'Email', '電話', '手機', '生日', '國籍', '證件號碼（遮罩）', '地址', '年齡', '性別', '登山經驗', '緊急聯絡人', '緊急聯絡電話', '報名狀態', '資料狀態', '飲食需求', '健康備註', '特殊需求', '備註', '付款狀態', '付款金額'], ',', '"', '');
             foreach ($rows as $row) {
                 $user = $row['user'];
                 $form = $row['registration'];
-                $values = [$user->name, $user->email, $user->phone, $user->age, $user->gender, $user->hiking_experience,
+                $values = [$user->name, $user->email, $user->telephone, $user->phone, $user->birth_date?->format('Y-m-d'), $user->nationality, $user->masked_identity_number, $user->address, $user->birth_date?->age ?? $user->age, $user->gender, $user->hiking_experience,
                     $user->emergency_contact_name, $user->emergency_contact_phone, $row['status_label'],
                     $row['complete'] ? '資料齊全' : implode('、', $row['missing']),
                     $form?->dietary_restrictions, $form?->health_notes, $form?->special_requests, $form?->notes,

@@ -26,7 +26,7 @@ class AdminRegistrationTest extends TestCase
 
     private function member(array $values = []): User
     {
-        return User::factory()->create($values + ['phone' => fake()->unique()->numerify('09########'), 'emergency_contact_name' => '聯絡人', 'emergency_contact_phone' => '0987654321']);
+        return User::factory()->create($values + ['telephone' => '0223456789', 'address_city' => '臺北市', 'address_district' => '萬華區', 'address_line' => '測試路1號', 'nationality' => '中華民國', 'document_type' => 'national_id', 'identity_number' => 'A123456789', 'birth_date' => '1980-01-01', 'gender' => '男', 'phone' => fake()->unique()->numerify('09########'), 'emergency_contact_name' => '聯絡人', 'emergency_contact_phone' => '0987654321']);
     }
 
     public function test_admin_can_manage_both_activity_types_and_dashboard_has_no_missing_routes(): void

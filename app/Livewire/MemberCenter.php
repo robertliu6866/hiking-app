@@ -2,30 +2,45 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\HasPersonalDetails;
 use App\Models\User;
+use App\Support\PersonalProfile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class MemberCenter extends Component
 {
+    use HasPersonalDetails;
     use WithFileUploads;
 
+    #[Locked]
     public User $user;
 
     public bool $editing = false;
 
     public string $name = '';
+
     public string $email = '';
+
     public ?string $phone = null;
+
     public ?int $age = null;
+
     public ?string $gender = null;
+
     public ?string $hiking_experience = null;
+
     public ?string $address = null;
+
     public ?string $blood_type = null;
+
     public ?string $emergency_contact_name = null;
+
     public ?string $emergency_contact_phone = null;
+
     public ?string $bio = null;
 
     public $avatar;
@@ -49,19 +64,22 @@ class MemberCenter extends Component
         $this->emergency_contact_name = $this->user->emergency_contact_name;
         $this->emergency_contact_phone = $this->user->emergency_contact_phone;
         $this->bio = $this->user->bio;
+        $this->loadPersonalDetails();
     }
 
     public function toggleEdit(): void
     {
         if ($this->editing) {
             $this->fillForm();
+            $this->reset('avatar');
         }
+        $this->resetValidation();
         $this->editing = ! $this->editing;
     }
 
     protected function rules(): array
     {
-        return [
+        return array_replace([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -71,7 +89,6 @@ class MemberCenter extends Component
                 Rule::unique(User::class)->ignore($this->user->id),
             ],
             'phone' => ['nullable', 'string', 'max:20'],
-            'age' => ['nullable', 'integer', 'min:1', 'max:120'],
             'gender' => ['nullable', 'string', 'max:20'],
             'hiking_experience' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:255'],
@@ -80,11 +97,12 @@ class MemberCenter extends Component
             'emergency_contact_phone' => ['nullable', 'string', 'max:20'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ];
+        ], PersonalProfile::rules($this->user, $this->only(PersonalProfile::FIELDS)));
     }
 
     public function save(): void
     {
+        $this->preparePersonalDetails();
         $validated = $this->validate();
 
         $this->user->fill([
@@ -101,6 +119,12 @@ class MemberCenter extends Component
             'bio' => $validated['bio'] ?? null,
         ]);
 
+        $this->user->fill(PersonalProfile::attributes($validated));
+
+        if ($this->user->isDirty('phone')) {
+            $this->user->phone_verified_at = null;
+        }
+
         if ($this->user->isDirty('email')) {
             $this->user->email_verified_at = null;
         }
@@ -112,20 +136,7 @@ class MemberCenter extends Component
             $this->user->avatar = $this->avatar->store('avatars', 'public');
         }
 
-        if (
-            filled($this->user->age) &&
-            filled($this->user->gender) &&
-            filled($this->user->hiking_experience) &&
-            filled($this->user->address) &&
-            filled($this->user->blood_type) &&
-            filled($this->user->emergency_contact_name) &&
-            filled($this->user->emergency_contact_phone) &&
-            filled($this->user->bio)
-        ) {
-            $this->user->profile_completed_at = now();
-        } else {
-            $this->user->profile_completed_at = null;
-        }
+        $this->user->profile_completed_at = PersonalProfile::complete($this->user) ? now() : null;
 
         $this->user->save();
         $this->user = $this->user->fresh();
