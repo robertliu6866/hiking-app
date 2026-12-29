@@ -8,6 +8,7 @@ use App\Http\Controllers\LotteryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationFormController;
+use App\Http\Controllers\TripController;
 use App\Http\Controllers\TripWishController;
 use App\Http\Controllers\UserFollowController;
 use App\Models\TripWish;
@@ -60,6 +61,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/member-center', function () {
         return view('profile.member-center');
     })->name('member-center');
+
+    Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
+    Route::get('/trips/{trip}', [TripController::class, 'show'])->name('trips.show');
+    Route::post('/trips/{trip}/join', [TripController::class, 'join'])->name('trips.join');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
