@@ -139,7 +139,7 @@
 
     <div class="mt-3 flex items-center justify-between gap-3 text-sm">
         <p class="text-slate-600">嚮導費 <span class="font-semibold text-emerald-800">NT${{ number_format($costs['guide']) }}</span>／人 <span class="text-xs text-slate-400">＋車資另攤</span></p>
-        <button type="button" onclick="this.closest('article').querySelector('dialog').showModal()" class="min-h-11 shrink-0 font-semibold text-emerald-700" aria-haspopup="dialog">看看這團 →</button>
+        <button type="button" onclick="this.closest('article').querySelector('dialog').showModal()" wire:click="openDetails" class="min-h-11 shrink-0 font-semibold text-emerald-700" aria-haspopup="dialog">看看這團 →</button>
     </div>
 
     <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
