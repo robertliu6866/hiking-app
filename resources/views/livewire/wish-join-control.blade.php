@@ -219,7 +219,7 @@
                     <p class="text-xs font-medium text-emerald-700">一起出發的細節</p>
                     <h2 id="wish-detail-title-{{ $wish->id }}" class="mt-1 text-xl font-semibold">{{ $wish->mountain }}</h2>
                 </div>
-                <button type="button" @click="detailsOpen = false" autofocus aria-label="關閉活動詳情" class="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-600">×</button>
+                <button type="button" onclick="this.closest('dialog').close()" @click="detailsOpen = false" autofocus aria-label="關閉活動詳情" class="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-600">×</button>
             </div>
             <div class="space-y-4 p-5">
                 <div class="flex flex-wrap gap-2">
