@@ -46,6 +46,26 @@
 
         @if(! $editing)
             {{-- View Mode --}}
+            <section class="ui-card">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-medium text-slate-950">目前權限</p>
+                        <p class="mt-1 text-sm text-slate-500">
+                            @switch($user->member_level)
+                                @case('trial_organizer') Lv.2 試用揪團者：限低難度、白天一日團 @break
+                                @case('participant') Lv.1 參與者：可報名一般團 @break
+                                @default Lv.0 新會員：可報名新手團
+                            @endswitch
+                        </p>
+                    </div>
+                    <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{{ $user->member_level === 'new_member' ? 'Lv.0' : ($user->member_level === 'participant' ? 'Lv.1' : 'Lv.2') }}</span>
+                </div>
+            </section>
+
+            @livewire(\App\Livewire\ExperienceApplicationForm::class)
+
+            @livewire(\App\Livewire\BaiyueProgressPanel::class)
+
             @include('profile.partials.personal-summary')
             <section class="ui-card"><h3 class="font-semibold text-slate-900">登山補充資料</h3><p class="mt-3 text-sm text-slate-600">登山年資：{{ $user->hiking_experience ?: '未填寫' }} · 血型：{{ $user->blood_type ?: '未填寫' }}</p>@if($user->bio)<p class="mt-3 whitespace-pre-line text-sm text-slate-600">{{ $user->bio }}</p>@endif</section>
         @else

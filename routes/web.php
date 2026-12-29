@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ExperienceApplicationController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LotteryController;
@@ -66,6 +67,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/trips', [AdminRegistrationController::class, 'index'])->name('trips.index');
     Route::get('/registrations/{type}/{id}', [AdminRegistrationController::class, 'show'])->whereIn('type', ['wish', 'trip'])->whereNumber('id')->name('registrations.show');
     Route::get('/registrations/{type}/{id}/export', [AdminRegistrationController::class, 'export'])->whereIn('type', ['wish', 'trip'])->whereNumber('id')->name('registrations.export');
+    Route::get('/experience-applications', [ExperienceApplicationController::class, 'index'])->name('experience-applications.index');
+    Route::patch('/experience-applications/{experienceApplication}/approve', [ExperienceApplicationController::class, 'approve'])->name('experience-applications.approve');
+    Route::patch('/experience-applications/{experienceApplication}/reject', [ExperienceApplicationController::class, 'reject'])->name('experience-applications.reject');
 });
 
 require __DIR__.'/auth.php';

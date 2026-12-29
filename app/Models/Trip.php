@@ -81,6 +81,16 @@ class Trip extends Model
         return $this->hasMany(TripRegistration::class);
     }
 
+    public function chatMessages(): HasMany
+    {
+        return $this->hasMany(TripChatMessage::class)->latest();
+    }
+
+    public function chatInvitations(): HasMany
+    {
+        return $this->hasMany(TripChatInvitation::class);
+    }
+
     public function reservedSeatsCount(): int
     {
         return $this->participants()->count() + $this->reservedOrders()->count();

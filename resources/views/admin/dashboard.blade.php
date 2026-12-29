@@ -42,6 +42,7 @@
             </section>
 
             <a href="{{ route('admin.trips.index') }}" class="ui-btn-primary w-full">管理活動與報名名單</a>
+            <a href="{{ route('admin.experience-applications.index') }}" class="ui-btn-soft w-full">審核經驗資格申請</a>
 
             <section class="ui-card">
                 <div class="flex items-center justify-between gap-3">

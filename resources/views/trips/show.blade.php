@@ -95,6 +95,7 @@
             @endif
 
             <livewire:trip-join-control :tripId="$trip->id" variant="detail" />
+            <livewire:trip-chat-panel :tripId="$trip->id" />
         </div>
     </div>
 </x-app-layout>
