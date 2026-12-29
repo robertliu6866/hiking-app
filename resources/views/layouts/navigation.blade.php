@@ -14,6 +14,9 @@
             <a href="{{ route('member-center') }}" class="font-medium text-slate-700">
                 會員
             </a>
+            <a href="{{ route('trips.index') }}" class="font-medium text-slate-700">
+                行程
+            </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="font-medium text-slate-400">
