@@ -18,7 +18,7 @@
         x-on:trip-chat-message-sent.window="scrollMessages()"
         x-on:trip-chat-invited.window="notice = $event.detail.name + ' 已加入邀請名單'; setTimeout(() => notice = '', 2600)">
 
-        <button type="button" wire:click="openChat" class="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white shadow-xl hover:bg-emerald-800">
+        <button type="button" x-on:click="open = true; scrollMessages()" class="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white shadow-xl hover:bg-emerald-800">
             <span aria-hidden="true">💬</span>
             團內聊天室
         </button>
