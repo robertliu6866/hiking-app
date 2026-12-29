@@ -17,7 +17,7 @@
 
 <article
     class="ui-card cursor-pointer px-4 py-4"
-    @click="if (! $event.target.closest('button, a, input, dialog, [data-member-profile]')) $wire.openDetails()"
+    @click="if (! $event.target.closest('button, a, input, dialog, [data-member-profile]')) { detailsOpen = true; $wire.openDetails(); }"
     wire:key="wish-{{ $wish->id }}"
     x-data="{
         detailsOpen: $wire.entangle('detailsOpen').live,
@@ -139,7 +139,7 @@
 
     <div class="mt-3 flex items-center justify-between gap-3 text-sm">
         <p class="text-slate-600">嚮導費 <span class="font-semibold text-emerald-800">NT${{ number_format($costs['guide']) }}</span>／人 <span class="text-xs text-slate-400">＋車資另攤</span></p>
-        <button type="button" wire:click="openDetails" class="min-h-11 shrink-0 font-semibold text-emerald-700" aria-haspopup="dialog">看看這團 →</button>
+        <button type="button" @click.stop="detailsOpen = true; $wire.openDetails()" class="min-h-11 shrink-0 font-semibold text-emerald-700" aria-haspopup="dialog">看看這團 →</button>
     </div>
 
     <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
